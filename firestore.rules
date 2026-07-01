@@ -1,0 +1,208 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // 1. Global Safety Net Catch-All
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- PRIMITIVE & GLOBAL HELPERS ---
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && 
+             request.auth.token.email == 'bengalurutug@gmail.com' && 
+             request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // --- SCHEMA VALIDATORS ---
+    
+    function isValidSpeaker(data) {
+      return data.id is string && data.id.size() <= 128 &&
+             data.name is string && data.name.size() <= 200 &&
+             data.company is string && data.company.size() <= 200 &&
+             data.designation is string && data.designation.size() <= 200 &&
+             data.sessionTitle is string && data.sessionTitle.size() <= 256 &&
+             data.bio is string && data.bio.size() <= 5000 &&
+             data.photoUrl is string && data.photoUrl.size() <= 1000 &&
+             data.linkedin is string && data.linkedin.size() <= 1000 &&
+             data.featured is bool &&
+             (!('twitter' in data) || (data.twitter is string && data.twitter.size() <= 1000));
+    }
+
+    function isValidSession(data) {
+      return data.id is string && data.id.size() <= 128 &&
+             data.title is string && data.title.size() <= 256 &&
+             data.description is string && data.description.size() <= 5000 &&
+             data.startTime is string && data.startTime.size() <= 32 &&
+             data.endTime is string && data.endTime.size() <= 32 &&
+             data.track is string && data.track.size() <= 128 &&
+             data.room is string && data.room.size() <= 128 &&
+             data.speakerId is string && data.speakerId.size() <= 128 &&
+             data.level is string && data.level.size() <= 64 &&
+             (!('isKeynote' in data) || data.isKeynote is bool);
+    }
+
+    function isValidSponsor(data) {
+      return data.id is string && data.id.size() <= 128 &&
+             data.name is string && data.name.size() <= 200 &&
+             data.logoUrl is string && data.logoUrl.size() <= 1000 &&
+             data.tier is string && data.tier.size() <= 128 &&
+             data.website is string && data.website.size() <= 1000;
+    }
+
+    function isValidVolunteer(data) {
+      return data.id is string && data.id.size() <= 128 &&
+             data.name is string && data.name.size() <= 200 &&
+             data.role is string && data.role.size() <= 200 &&
+             data.photoUrl is string && data.photoUrl.size() <= 1000 &&
+             data.quote is string && data.quote.size() <= 1000 &&
+             (!('journeyStep' in data) || (data.journeyStep is string && data.journeyStep.size() <= 500));
+    }
+
+    function isValidBlog(data) {
+      return data.id is string && data.id.size() <= 128 &&
+             data.title is string && data.title.size() <= 256 &&
+             data.excerpt is string && data.excerpt.size() <= 1000 &&
+             data.content is string && data.content.size() <= 100000 &&
+             data.date is string && data.date.size() <= 64 &&
+             data.author is string && data.author.size() <= 128 &&
+             data.imageUrl is string && data.imageUrl.size() <= 1000;
+    }
+
+    function isValidRegistration(data) {
+      return data.id is string && data.id.size() <= 128 &&
+             data.name is string && data.name.size() <= 200 &&
+             data.email is string && data.email.size() <= 256 &&
+             data.company is string && data.company.size() <= 200 &&
+             data.jobTitle is string && data.jobTitle.size() <= 200 &&
+             data.ticketType is string && data.ticketType.size() <= 128 &&
+             data.ticketCode is string && data.ticketCode.size() <= 128 &&
+             data.registrationDate is string && data.registrationDate.size() <= 64;
+    }
+
+    function isValidCFP(data) {
+      return data.id is string && data.id.size() <= 128 &&
+             data.name is string && data.name.size() <= 200 &&
+             data.email is string && data.email.size() <= 256 &&
+             data.company is string && data.company.size() <= 200 &&
+             data.jobTitle is string && data.jobTitle.size() <= 200 &&
+             data.bio is string && data.bio.size() <= 5000 &&
+             data.sessionTitle is string && data.sessionTitle.size() <= 256 &&
+             data.sessionDescription is string && data.sessionDescription.size() <= 5000 &&
+             data.track is string && data.track.size() <= 128 &&
+             data.level is string && data.level.size() <= 64 &&
+             data.status is string && (data.status == 'Pending' || data.status == 'Approved' || data.status == 'Declined') &&
+             data.dateSubmitted is string && data.dateSubmitted.size() <= 64;
+    }
+
+    function isValidVolunteerApplication(data) {
+      return data.id is string && data.id.size() <= 128 &&
+             data.name is string && data.name.size() <= 200 &&
+             data.email is string && data.email.size() <= 256 &&
+             data.phone is string && data.phone.size() <= 64 &&
+             data.experience is string && data.experience.size() <= 2000 &&
+             data.motivation is string && data.motivation.size() <= 2000 &&
+             data.preferredArea is string && data.preferredArea.size() <= 200 &&
+             data.status is string && (data.status == 'Pending' || data.status == 'Approved' || data.status == 'Declined') &&
+             data.dateSubmitted is string && data.dateSubmitted.size() <= 64;
+    }
+
+    // --- COLLECTION RULES ---
+
+    // SPEAKERS
+    match /speakers/{speakerId} {
+      allow read: if true;
+      allow create: if isAdmin() && isValidId(speakerId) && isValidSpeaker(incoming()) &&
+                    incoming().keys().hasAll(['id', 'name', 'company', 'designation', 'sessionTitle', 'bio', 'photoUrl', 'linkedin', 'featured']) &&
+                    (incoming().keys().size() == 9 || (incoming().keys().size() == 10 && 'twitter' in incoming()));
+      allow update: if isAdmin() && isValidSpeaker(incoming());
+      allow delete: if isAdmin();
+    }
+
+    // SESSIONS
+    match /sessions/{sessionId} {
+      allow read: if true;
+      allow create: if isAdmin() && isValidId(sessionId) && isValidSession(incoming()) &&
+                    incoming().keys().hasAll(['id', 'title', 'description', 'startTime', 'endTime', 'track', 'room', 'speakerId', 'level']) &&
+                    (incoming().keys().size() == 9 || (incoming().keys().size() == 10 && 'isKeynote' in incoming()));
+      allow update: if isAdmin() && isValidSession(incoming());
+      allow delete: if isAdmin();
+    }
+
+    // SPONSORS
+    match /sponsors/{sponsorId} {
+      allow read: if true;
+      allow create: if isAdmin() && isValidId(sponsorId) && isValidSponsor(incoming()) &&
+                    incoming().keys().hasAll(['id', 'name', 'logoUrl', 'tier', 'website']) &&
+                    incoming().keys().size() == 5;
+      allow update: if isAdmin() && isValidSponsor(incoming());
+      allow delete: if isAdmin();
+    }
+
+    // VOLUNTEERS
+    match /volunteers/{volunteerId} {
+      allow read: if true;
+      allow create: if isAdmin() && isValidId(volunteerId) && isValidVolunteer(incoming()) &&
+                    incoming().keys().hasAll(['id', 'name', 'role', 'photoUrl', 'quote']) &&
+                    (incoming().keys().size() == 5 || (incoming().keys().size() == 6 && 'journeyStep' in incoming()));
+      allow update: if isAdmin() && isValidVolunteer(incoming());
+      allow delete: if isAdmin();
+    }
+
+    // BLOGS
+    match /blogs/{blogId} {
+      allow read: if true;
+      allow create: if isAdmin() && isValidId(blogId) && isValidBlog(incoming()) &&
+                    incoming().keys().hasAll(['id', 'title', 'excerpt', 'content', 'date', 'author', 'imageUrl']) &&
+                    incoming().keys().size() == 7;
+      allow update: if isAdmin() && isValidBlog(incoming());
+      allow delete: if isAdmin();
+    }
+
+    // REGISTRATIONS
+    match /registrations/{registrationId} {
+      allow read: if true; // Public can read individual registrations, admin can list them
+      allow create: if isValidId(registrationId) && isValidRegistration(incoming()) &&
+                    incoming().keys().hasAll(['id', 'name', 'email', 'company', 'jobTitle', 'ticketType', 'ticketCode', 'registrationDate']) &&
+                    incoming().keys().size() == 8;
+      allow update: if isAdmin() && isValidRegistration(incoming());
+      allow delete: if isAdmin();
+    }
+
+    // CFP SUBMISSIONS
+    match /cfpSubmissions/{submissionId} {
+      allow read: if true;
+      allow create: if isValidId(submissionId) && isValidCFP(incoming()) &&
+                    incoming().keys().hasAll(['id', 'name', 'email', 'company', 'jobTitle', 'bio', 'sessionTitle', 'sessionDescription', 'track', 'level', 'status', 'dateSubmitted']) &&
+                    incoming().keys().size() == 12;
+      allow update: if isAdmin() && isValidCFP(incoming());
+      allow delete: if isAdmin();
+    }
+
+    // VOLUNTEER APPLICATIONS
+    match /volunteerApplications/{applicationId} {
+      allow read: if true;
+      allow create: if isValidId(applicationId) && isValidVolunteerApplication(incoming()) &&
+                    incoming().keys().hasAll(['id', 'name', 'email', 'phone', 'experience', 'motivation', 'preferredArea', 'status', 'dateSubmitted']) &&
+                    incoming().keys().size() == 9;
+      allow update: if isAdmin() && isValidVolunteerApplication(incoming());
+      allow delete: if isAdmin();
+    }
+  }
+}

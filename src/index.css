@@ -1,0 +1,91 @@
+@import "tailwindcss";
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Space Grotesk", sans-serif;
+  --font-mono: "JetBrains Mono", monospace;
+
+  --color-tableau-blue: #5BA4CF;
+  --color-tableau-navy: #0B1F33;
+  --color-accent-orange: #E97627;
+}
+
+/* Custom utilities */
+@utility bg-immersive {
+  background: radial-gradient(circle at 10% 20%, #1e3c5a 0%, #0B1F33 50%), radial-gradient(circle at 90% 80%, #1d2b3a 0%, #0B1F33 70%);
+}
+
+@utility glass {
+  background: rgba(255, 255, 255, 0.04);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+@utility glass-light {
+  background: rgba(255, 255, 255, 0.7);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(11, 31, 51, 0.1);
+}
+
+@utility glow-blue {
+  box-shadow: 0 0 25px rgba(91, 164, 207, 0.2);
+}
+
+.data-dot {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: #5BA4CF;
+  opacity: 0.35;
+  box-shadow: 0 0 8px #5BA4CF;
+  animation: pulse 3s infinite alternate;
+}
+
+@keyframes pulse {
+  0% { transform: scale(1); opacity: 0.2; }
+  100% { transform: scale(1.4); opacity: 0.6; }
+}
+
+@utility glass-panel {
+  background-color: rgba(15, 32, 53, 0.75);
+  backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+@utility glass-panel-light {
+  background-color: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(16px);
+  border: 1px solid rgba(11, 31, 51, 0.08);
+}
+
+@utility text-gradient-primary {
+  background-image: linear-gradient(135deg, #5BA4CF 0%, #3a7599 50%, #E97627 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* Smooth scrolling and animations */
+html {
+  scroll-behavior: smooth;
+}
+
+/* Custom Scrollbar styling */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(91, 164, 207, 0.2);
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(91, 164, 207, 0.4);
+}

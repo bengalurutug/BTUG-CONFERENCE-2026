@@ -1,0 +1,169 @@
+{
+  "entities": {
+    "Speaker": {
+      "title": "Speaker",
+      "description": "A conference speaker details",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "company": { "type": "string" },
+        "designation": { "type": "string" },
+        "sessionTitle": { "type": "string" },
+        "bio": { "type": "string" },
+        "photoUrl": { "type": "string" },
+        "linkedin": { "type": "string" },
+        "featured": { "type": "boolean" },
+        "twitter": { "type": "string" }
+      },
+      "required": ["id", "name", "company"]
+    },
+    "Session": {
+      "title": "Session",
+      "description": "A breakout or keynote session",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "startTime": { "type": "string" },
+        "endTime": { "type": "string" },
+        "track": { "type": "string" },
+        "room": { "type": "string" },
+        "speakerId": { "type": "string" },
+        "level": { "type": "string" },
+        "isKeynote": { "type": "boolean" }
+      },
+      "required": ["id", "title", "startTime", "endTime"]
+    },
+    "Sponsor": {
+      "title": "Sponsor",
+      "description": "A conference sponsor details",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "logoUrl": { "type": "string" },
+        "tier": { "type": "string" },
+        "website": { "type": "string" }
+      },
+      "required": ["id", "name", "logoUrl", "tier"]
+    },
+    "Volunteer": {
+      "title": "Volunteer",
+      "description": "An approved volunteer",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "role": { "type": "string" },
+        "photoUrl": { "type": "string" },
+        "quote": { "type": "string" },
+        "journeyStep": { "type": "string" }
+      },
+      "required": ["id", "name", "role"]
+    },
+    "BlogPost": {
+      "title": "BlogPost",
+      "description": "A community blog post",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "excerpt": { "type": "string" },
+        "content": { "type": "string" },
+        "date": { "type": "string" },
+        "author": { "type": "string" },
+        "imageUrl": { "type": "string" }
+      },
+      "required": ["id", "title", "content", "date", "author"]
+    },
+    "Registration": {
+      "title": "Registration",
+      "description": "A registered delegate pass",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "email": { "type": "string" },
+        "company": { "type": "string" },
+        "jobTitle": { "type": "string" },
+        "ticketType": { "type": "string" },
+        "ticketCode": { "type": "string" },
+        "registrationDate": { "type": "string" }
+      },
+      "required": ["id", "name", "email", "ticketType", "ticketCode"]
+    },
+    "SpeakerCFP": {
+      "title": "SpeakerCFP",
+      "description": "A speaker abstract submission for CFP",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "email": { "type": "string" },
+        "company": { "type": "string" },
+        "jobTitle": { "type": "string" },
+        "bio": { "type": "string" },
+        "sessionTitle": { "type": "string" },
+        "sessionDescription": { "type": "string" },
+        "track": { "type": "string" },
+        "level": { "type": "string" },
+        "status": { "type": "string" },
+        "dateSubmitted": { "type": "string" }
+      },
+      "required": ["id", "name", "email", "sessionTitle", "status"]
+    },
+    "VolunteerApplication": {
+      "title": "VolunteerApplication",
+      "description": "A digital application for volunteering",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "email": { "type": "string" },
+        "phone": { "type": "string" },
+        "experience": { "type": "string" },
+        "motivation": { "type": "string" },
+        "preferredArea": { "type": "string" },
+        "status": { "type": "string" },
+        "dateSubmitted": { "type": "string" }
+      },
+      "required": ["id", "name", "email", "status"]
+    }
+  },
+  "firestore": {
+    "/speakers/{speakerId}": {
+      "schema": "Speaker",
+      "description": "Collection of conference speakers"
+    },
+    "/sessions/{sessionId}": {
+      "schema": "Session",
+      "description": "Collection of conference sessions"
+    },
+    "/sponsors/{sponsorId}": {
+      "schema": "Sponsor",
+      "description": "Collection of conference sponsors"
+    },
+    "/volunteers/{volunteerId}": {
+      "schema": "Volunteer",
+      "description": "Collection of conference volunteers"
+    },
+    "/blogs/{blogId}": {
+      "schema": "BlogPost",
+      "description": "Collection of community blog posts"
+    },
+    "/registrations/{registrationId}": {
+      "schema": "Registration",
+      "description": "Collection of registered delegates"
+    },
+    "/cfpSubmissions/{submissionId}": {
+      "schema": "SpeakerCFP",
+      "description": "Collection of Speaker CFP abstract submissions"
+    },
+    "/volunteerApplications/{applicationId}": {
+      "schema": "VolunteerApplication",
+      "description": "Collection of Volunteer Applications"
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "BTUG Conference",
+  "description": "Bengaluru Tableau User Group Conference (BTUG) - India's premier community conference for Tableau, Analytics & AI.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
