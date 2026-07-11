@@ -7,7 +7,8 @@ import React, { useState } from 'react';
 import { motion } from 'motion/react';
 import { 
   Calendar, Filter, Clock, MapPin, User, ChevronRight, 
-  Bookmark, BookmarkCheck, Award, X, Sparkles, CheckCircle2 
+  Bookmark, BookmarkCheck, Award, X, Sparkles, CheckCircle2,
+  Printer
 } from 'lucide-react';
 import { Session, Speaker } from '../types';
 
@@ -26,6 +27,10 @@ export default function Agenda({
   bookmarkedSessionIds,
   toggleBookmark,
 }: AgendaProps) {
+  // Print & Handout State
+  const [showPrintModal, setShowPrintModal] = useState<boolean>(false);
+  const [printAllSessions, setPrintAllSessions] = useState<boolean>(true);
+
   // Filters state
   const [selectedTrack, setSelectedTrack] = useState<string>('All');
   const [selectedRoom, setSelectedRoom] = useState<string>('All');
@@ -95,11 +100,26 @@ export default function Agenda({
         <div className={`p-6 rounded-2xl border mb-10 ${
           darkMode ? 'glass border-white/10 glow-blue shadow-lg' : 'bg-white border-gray-150 shadow-sm'
         }`}>
-          <div className="flex items-center gap-2 mb-4 pb-3 border-b border-gray-100 dark:border-white/5">
-            <Filter className="w-4 h-4 text-tableau-blue" />
-            <h3 className={`text-sm font-sans font-bold ${darkMode ? 'text-white' : 'text-tableau-navy'}`}>
-              Filter & Customize Schedule
-            </h3>
+          <div className="flex items-center justify-between gap-4 mb-4 pb-3 border-b border-gray-100 dark:border-white/5">
+            <div className="flex items-center gap-2">
+              <Filter className="w-4 h-4 text-tableau-blue" />
+              <h3 className={`text-sm font-sans font-bold ${darkMode ? 'text-white' : 'text-tableau-navy'}`}>
+                Filter & Customize Schedule
+              </h3>
+            </div>
+            
+            <button
+              onClick={() => setShowPrintModal(true)}
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-bold transition-all cursor-pointer ${
+                darkMode
+                  ? 'border-white/10 text-tableau-blue bg-tableau-blue/10 hover:bg-tableau-blue/20'
+                  : 'border-tableau-blue/30 text-tableau-blue bg-tableau-blue/5 hover:bg-tableau-blue/10'
+              }`}
+              title="Open print-friendly schedule handout"
+            >
+              <Printer className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">Print Schedule</span>
+            </button>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
@@ -473,6 +493,243 @@ export default function Agenda({
               </button>
             </div>
 
+          </motion.div>
+        </div>
+      )}
+
+      {/* Printable Schedule Modal Overlay */}
+      {showPrintModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-sm animate-fade-in no-print">
+          <motion.div
+            initial={{ opacity: 0, scale: 0.95 }}
+            animate={{ opacity: 1, scale: 1 }}
+            className={`w-full max-w-4xl max-h-[90vh] rounded-2xl border flex flex-col overflow-hidden relative shadow-2xl ${
+              darkMode ? 'bg-[#0b1f33] border-white/10 text-white' : 'bg-white border-gray-200 text-tableau-navy'
+            }`}
+          >
+            {/* Modal Header */}
+            <div className={`p-4 sm:p-5 border-b flex items-center justify-between ${
+              darkMode ? 'border-white/10' : 'border-gray-150'
+            }`}>
+              <div className="flex items-center gap-2">
+                <Printer className="w-5 h-5 text-tableau-blue" />
+                <div>
+                  <h3 className="font-display font-bold text-base">Print Schedule Handout</h3>
+                  <p className="text-[10px] text-gray-400 font-sans">Configure and print a clean, high-density timetable</p>
+                </div>
+              </div>
+              
+              <button
+                onClick={() => setShowPrintModal(false)}
+                className={`p-1.5 rounded-lg border cursor-pointer transition-colors ${
+                  darkMode ? 'border-white/10 hover:bg-white/5 text-gray-400 hover:text-white' : 'border-gray-200 hover:bg-gray-100 text-gray-500 hover:text-gray-800'
+                }`}
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            {/* Print Mode Selector Bar */}
+            <div className={`px-5 py-3 border-b flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs ${
+              darkMode ? 'bg-white/5 border-white/10' : 'bg-gray-50 border-gray-150'
+            }`}>
+              <div className="flex items-center gap-4">
+                <span className="font-bold text-gray-400 uppercase tracking-wider text-[10px] font-mono">Scope:</span>
+                <label className="flex items-center gap-1.5 cursor-pointer">
+                  <input
+                    type="radio"
+                    name="printScope"
+                    checked={printAllSessions}
+                    onChange={() => setPrintAllSessions(true)}
+                    className="accent-tableau-blue"
+                  />
+                  <span>Full Schedule ({sessions.length} items)</span>
+                </label>
+                <label className="flex items-center gap-1.5 cursor-pointer">
+                  <input
+                    type="radio"
+                    name="printScope"
+                    checked={!printAllSessions}
+                    onChange={() => setPrintAllSessions(false)}
+                    className="accent-tableau-blue"
+                  />
+                  <span>Filtered Schedule ({filteredSessions.length} items)</span>
+                </label>
+              </div>
+
+              <div className="flex items-center gap-2">
+                <button
+                  onClick={() => {
+                    window.print();
+                  }}
+                  className="bg-tableau-blue hover:bg-tableau-blue/90 text-white font-bold px-4 py-2 rounded-xl flex items-center gap-1.5 shadow-md cursor-pointer text-xs"
+                >
+                  <Printer className="w-4 h-4" />
+                  <span>Print / Save PDF</span>
+                </button>
+              </div>
+            </div>
+
+            {/* Scrollable Handout Preview Container */}
+            <div className={`p-6 overflow-y-auto flex-1 ${
+              darkMode ? 'bg-gray-900/40' : 'bg-gray-100/50'
+            }`}>
+              {/* Paper Handout Layout (Always Light Theme for accurate print visualization) */}
+              <div 
+                id="printable-schedule"
+                className="mx-auto max-w-2xl bg-white text-black p-8 shadow-lg border border-gray-300 rounded-sm font-sans"
+                style={{ minHeight: '297mm', color: 'black', backgroundColor: 'white' }}
+              >
+                {/* Print Styles Injected */}
+                <style>{`
+                  @media print {
+                    /* Hide everything except the printable div */
+                    body * {
+                      visibility: hidden !important;
+                    }
+                    #printable-schedule, #printable-schedule * {
+                      visibility: visible !important;
+                    }
+                    #printable-schedule {
+                      position: absolute !important;
+                      left: 0 !important;
+                      top: 0 !important;
+                      width: 100% !important;
+                      margin: 0 !important;
+                      padding: 1.5cm !important;
+                      box-shadow: none !important;
+                      border: none !important;
+                      background-color: white !important;
+                      color: black !important;
+                    }
+                    .no-print {
+                      display: none !important;
+                    }
+                    tr {
+                      page-break-inside: avoid !important;
+                    }
+                  }
+                `}</style>
+
+                {/* Handout Header */}
+                <div className="text-center border-b-2 border-double border-gray-800 pb-4 mb-6">
+                  <h1 className="text-xl font-extrabold tracking-tight text-gray-900 uppercase">
+                    Bengaluru Tableau User Group (BTUG)
+                  </h1>
+                  <h2 className="text-base font-bold tracking-normal text-tableau-blue uppercase mt-1">
+                    BTUG Conference 2026 — Schedule Handout
+                  </h2>
+                  <div className="flex justify-center gap-4 text-xs font-mono text-gray-600 mt-2">
+                    <span><strong>Date:</strong> Friday, August 28, 2026</span>
+                    <span>•</span>
+                    <span><strong>Venue:</strong> ITC Gardenia, Bengaluru</span>
+                    <span>•</span>
+                    <span><strong>Time:</strong> 10:00 AM - 5:00 PM IST</span>
+                  </div>
+                  {!printAllSessions && (
+                    <div className="mt-2 inline-block bg-gray-100 text-[10px] font-mono text-gray-700 px-2 py-0.5 rounded border border-gray-200">
+                      FILTERED VIEW ({filteredSessions.length} of {sessions.length} sessions)
+                    </div>
+                  )}
+                </div>
+
+                {/* Handout Content (Table) */}
+                {(printAllSessions ? sessions : filteredSessions).length === 0 ? (
+                  <div className="py-12 text-center text-sm text-gray-500 italic">
+                    No sessions in this scope. Adjust your filters or select "Full Schedule".
+                  </div>
+                ) : (
+                  <table className="w-full text-left text-xs border-collapse">
+                    <thead>
+                      <tr className="border-b-2 border-gray-800 text-[10px] font-mono uppercase text-gray-700">
+                        <th className="py-2.5 pr-4 w-28">Time Slot</th>
+                        <th className="py-2.5 pr-4">Session Details</th>
+                        <th className="py-2.5 pr-4 w-44">Speaker / Facilitator</th>
+                        <th className="py-2.5 w-24">Location</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {(printAllSessions ? sessions : filteredSessions)
+                        .slice()
+                        .sort((a, b) => {
+                          const timeToNum = (tStr: string) => {
+                            const [time, modifier] = tStr.split(' ');
+                            let [hours, minutes] = time.split(':').map(Number);
+                            if (modifier === 'PM' && hours !== 12) hours += 12;
+                            if (modifier === 'AM' && hours === 12) hours = 0;
+                            return hours * 60 + minutes;
+                          };
+                          return timeToNum(a.startTime) - timeToNum(b.startTime);
+                        })
+                        .map((sess) => {
+                          const spk = getSpeakerDetails(sess.speakerId);
+                          return (
+                            <tr key={sess.id} className="border-b border-gray-200 hover:bg-gray-50/50 print-avoid-break">
+                              <td className="py-3.5 pr-4 font-mono align-top text-gray-900">
+                                <div className="font-bold">{sess.startTime}</div>
+                                <div className="text-[10px] text-gray-500">{sess.endTime}</div>
+                              </td>
+                              <td className="py-3.5 pr-4 align-top">
+                                <div className="font-bold text-gray-900 text-sm leading-snug">
+                                  {sess.isKeynote && <span className="text-accent-orange font-bold mr-1">[KEYNOTE]</span>}
+                                  {sess.title}
+                                </div>
+                                <div className="text-gray-600 mt-1 leading-relaxed text-[11px]">
+                                  {sess.description}
+                                </div>
+                                <div className="flex gap-2 mt-1.5 font-mono text-[9px] text-gray-500">
+                                  <span>Track: <strong>{sess.track}</strong></span>
+                                  <span>•</span>
+                                  <span>Level: <strong>{sess.level}</strong></span>
+                                </div>
+                              </td>
+                              <td className="py-3.5 pr-4 align-top">
+                                {spk ? (
+                                  <div>
+                                    <div className="font-bold text-gray-900">{spk.name}</div>
+                                    <div className="text-gray-600 text-[10px] leading-tight mt-0.5">{spk.designation}</div>
+                                    <div className="text-tableau-blue font-semibold text-[9px] mt-0.5">{spk.company}</div>
+                                  </div>
+                                ) : (
+                                  <span className="text-gray-500 italic font-mono text-[10px]">Community Session</span>
+                                )}
+                              </td>
+                              <td className="py-3.5 align-top font-mono text-gray-700">
+                                <span className="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-[10px] border border-gray-200 font-bold">
+                                  {sess.room}
+                                </span>
+                              </td>
+                            </tr>
+                          );
+                        })}
+                    </tbody>
+                  </table>
+                )}
+
+                {/* Handout Footer */}
+                <div className="mt-8 pt-4 border-t border-gray-300 text-center text-[10px] text-gray-500 font-mono">
+                  <p>Bengaluru Tableau User Group (BTUG) Conference 2026 | official handout</p>
+                  <p className="mt-0.5">Please check the live interactive dashboard for updates and room changes. Keep data-ing!</p>
+                </div>
+              </div>
+            </div>
+
+            {/* Modal Footer (No-Print) */}
+            <div className={`p-4 border-t flex justify-between items-center no-print ${
+              darkMode ? 'border-white/10 bg-white/5' : 'border-gray-150 bg-gray-50'
+            }`}>
+              <span className="text-[10px] font-mono text-gray-400">
+                💡 Hint: Set layout to "Portrait" and enable "Background graphics" in print options.
+              </span>
+              <button
+                onClick={() => setShowPrintModal(false)}
+                className={`text-xs font-bold px-4 py-2 border rounded-xl cursor-pointer transition-colors ${
+                  darkMode ? 'border-white/10 text-gray-300 hover:bg-white/5' : 'border-gray-200 text-gray-600 hover:bg-gray-100'
+                }`}
+              >
+                Close Preview
+              </button>
+            </div>
           </motion.div>
         </div>
       )}
