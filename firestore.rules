@@ -108,7 +108,10 @@ service cloud.firestore {
              data.track is string && data.track.size() <= 128 &&
              data.level is string && data.level.size() <= 64 &&
              data.status is string && (data.status == 'Pending' || data.status == 'Approved' || data.status == 'Declined') &&
-             data.dateSubmitted is string && data.dateSubmitted.size() <= 64;
+             data.dateSubmitted is string && data.dateSubmitted.size() <= 64 &&
+             (!('photoUrl' in data) || (data.photoUrl is string && data.photoUrl.size() <= 1000)) &&
+             (!('linkedin' in data) || (data.linkedin is string && data.linkedin.size() <= 1000)) &&
+             (!('twitter' in data) || (data.twitter is string && data.twitter.size() <= 1000));
     }
 
     function isValidVolunteerApplication(data) {
@@ -123,12 +126,29 @@ service cloud.firestore {
              data.dateSubmitted is string && data.dateSubmitted.size() <= 64;
     }
 
+    function isValidCommunityMedia(data) {
+      return data.id is string && data.id.size() <= 128 &&
+             data.title is string && data.title.size() <= 200 &&
+             data.type is string && (data.type == 'image' || data.type == 'video') &&
+             data.url is string && data.url.size() <= 1000 &&
+             data.uploadedBy is string && data.uploadedBy.size() <= 200 &&
+             data.uploadedAt is string && data.uploadedAt.size() <= 64 &&
+             data.likes is number && data.likes >= 0 &&
+             (!('description' in data) || (data.description is string && data.description.size() <= 1000));
+    }
+
+    function isValidNewsletterSubscription(data) {
+      return data.id is string && data.id.size() <= 128 &&
+             data.email is string && data.email.size() <= 256 &&
+             data.subscribedAt is string && data.subscribedAt.size() <= 64;
+    }
+
     // --- COLLECTION RULES ---
 
     // SPEAKERS
     match /speakers/{speakerId} {
       allow read: if true;
-      allow create: if isAdmin() && isValidId(speakerId) && isValidSpeaker(incoming()) &&
+      allow create: if (isAdmin() || (isValidId(speakerId) && isValidSpeaker(incoming()) && incoming().featured == false)) &&
                     incoming().keys().hasAll(['id', 'name', 'company', 'designation', 'sessionTitle', 'bio', 'photoUrl', 'linkedin', 'featured']) &&
                     (incoming().keys().size() == 9 || (incoming().keys().size() == 10 && 'twitter' in incoming()));
       allow update: if isAdmin() && isValidSpeaker(incoming());
@@ -138,7 +158,7 @@ service cloud.firestore {
     // SESSIONS
     match /sessions/{sessionId} {
       allow read: if true;
-      allow create: if isAdmin() && isValidId(sessionId) && isValidSession(incoming()) &&
+      allow create: if (isAdmin() || (isValidId(sessionId) && isValidSession(incoming()) && (!('isKeynote' in incoming()) || incoming().isKeynote == false))) &&
                     incoming().keys().hasAll(['id', 'title', 'description', 'startTime', 'endTime', 'track', 'room', 'speakerId', 'level']) &&
                     (incoming().keys().size() == 9 || (incoming().keys().size() == 10 && 'isKeynote' in incoming()));
       allow update: if isAdmin() && isValidSession(incoming());
@@ -190,7 +210,7 @@ service cloud.firestore {
       allow read: if true;
       allow create: if isValidId(submissionId) && isValidCFP(incoming()) &&
                     incoming().keys().hasAll(['id', 'name', 'email', 'company', 'jobTitle', 'bio', 'sessionTitle', 'sessionDescription', 'track', 'level', 'status', 'dateSubmitted']) &&
-                    incoming().keys().size() == 12;
+                    (incoming().keys().size() >= 12 && incoming().keys().size() <= 15);
       allow update: if isAdmin() && isValidCFP(incoming());
       allow delete: if isAdmin();
     }
@@ -202,6 +222,30 @@ service cloud.firestore {
                     incoming().keys().hasAll(['id', 'name', 'email', 'phone', 'experience', 'motivation', 'preferredArea', 'status', 'dateSubmitted']) &&
                     incoming().keys().size() == 9;
       allow update: if isAdmin() && isValidVolunteerApplication(incoming());
+      allow delete: if isAdmin();
+    }
+
+    // COMMUNITY MEDIA GALLERY
+    match /communityMedia/{mediaId} {
+      allow read: if true;
+      allow create: if isValidId(mediaId) && isValidCommunityMedia(incoming()) &&
+                    incoming().keys().hasAll(['id', 'title', 'type', 'url', 'uploadedBy', 'uploadedAt', 'likes']) &&
+                    (incoming().keys().size() == 7 || (incoming().keys().size() == 8 && 'description' in incoming()));
+      allow update: if isValidId(mediaId) && isValidCommunityMedia(incoming()) && (
+                      isAdmin() || 
+                      // Anyone can increment/decrement likes on a media item
+                      (incoming().diff(existing()).affectedKeys().hasOnly(['likes']))
+                    );
+      allow delete: if isAdmin();
+    }
+
+    // NEWSLETTER SUBSCRIPTIONS
+    match /newsletterSubscriptions/{subscriptionId} {
+      allow read: if isAdmin();
+      allow create: if isValidId(subscriptionId) && isValidNewsletterSubscription(incoming()) &&
+                    incoming().keys().hasAll(['id', 'email', 'subscribedAt']) &&
+                    incoming().keys().size() == 3;
+      allow update: if isAdmin() && isValidNewsletterSubscription(incoming());
       allow delete: if isAdmin();
     }
   }

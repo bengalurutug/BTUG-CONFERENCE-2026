@@ -9,9 +9,10 @@ import { ShieldCheck, Heart, ExternalLink } from 'lucide-react';
 interface FooterProps {
   darkMode: boolean;
   onNavigate: (section: string) => void;
+  onOpenSitemap?: () => void;
 }
 
-export default function Footer({ darkMode, onNavigate }: FooterProps) {
+export default function Footer({ darkMode, onNavigate, onOpenSitemap }: FooterProps) {
   const currentYear = new Date().getFullYear();
 
   const footerLinks = [
@@ -25,6 +26,7 @@ export default function Footer({ darkMode, onNavigate }: FooterProps) {
     { name: 'Secure Pass', section: 'attend' },
     { name: 'Resource Center', section: 'resources' },
     { name: 'Venue Guide', section: 'venue' },
+    { name: 'Sitemap Index', section: 'sitemap' },
   ];
 
   return (
@@ -62,7 +64,13 @@ export default function Footer({ darkMode, onNavigate }: FooterProps) {
               {footerLinks.map((link) => (
                 <button
                   key={link.name}
-                  onClick={() => onNavigate(link.section)}
+                  onClick={() => {
+                    if (link.section === 'sitemap' && onOpenSitemap) {
+                      onOpenSitemap();
+                    } else {
+                      onNavigate(link.section);
+                    }
+                  }}
                   className="text-left text-xs font-sans hover:text-tableau-blue transition-colors cursor-pointer block"
                 >
                   {link.name}
@@ -83,6 +91,29 @@ export default function Footer({ darkMode, onNavigate }: FooterProps) {
           </div>
 
           <div className="flex gap-4 items-center flex-wrap">
+            {onOpenSitemap && (
+              <button
+                onClick={onOpenSitemap}
+                className="hover:text-tableau-blue transition-colors flex items-center gap-1 cursor-pointer font-bold text-tableau-blue dark:text-tableau-blue"
+              >
+                <span>Sitemap</span>
+              </button>
+            )}
+
+            {onOpenSitemap && <span className="text-gray-300 dark:text-white/10">|</span>}
+
+            <a
+              href="/sitemap.xml"
+              target="_blank"
+              rel="noreferrer"
+              className="hover:text-tableau-blue transition-colors flex items-center gap-1"
+            >
+              <span>sitemap.xml</span>
+              <ExternalLink className="w-3 h-3" />
+            </a>
+
+            <span className="text-gray-300 dark:text-white/10">|</span>
+
             <a
               href="https://www.tableau.com/community/code-of-conduct"
               target="_blank"

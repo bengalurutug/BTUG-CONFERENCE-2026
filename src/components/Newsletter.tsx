@@ -5,22 +5,48 @@
 
 import React, { useState } from 'react';
 import { motion } from 'motion/react';
-import { Mail, Send, Linkedin, Youtube, Twitter, Globe, CheckCircle2 } from 'lucide-react';
+import { Mail, Send, Linkedin, Youtube, Twitter, Globe, CheckCircle2, Loader2, AlertTriangle } from 'lucide-react';
+import { NewsletterSubscription } from '../types';
 
 interface NewsletterProps {
   darkMode: boolean;
+  onSubscribe: (sub: NewsletterSubscription) => Promise<void>;
 }
 
-export default function Newsletter({ darkMode }: NewsletterProps) {
+export default function Newsletter({ darkMode, onSubscribe }: NewsletterProps) {
   const [email, setEmail] = useState('');
   const [subscribed, setSubscribed] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!email) return;
+    setError('');
 
-    setSubscribed(true);
-    setEmail('');
+    // Client-side validation
+    const emailStr = email.trim();
+    if (emailStr.length > 256) {
+      setError('Email address is too long.');
+      return;
+    }
+
+    setLoading(true);
+    try {
+      const newSubscription: NewsletterSubscription = {
+        id: `sub-${Date.now()}`,
+        email: emailStr,
+        subscribedAt: new Date().toISOString()
+      };
+      await onSubscribe(newSubscription);
+      setSubscribed(true);
+      setEmail('');
+    } catch (err) {
+      console.error(err);
+      setError('Failed to subscribe. Please try again.');
+    } finally {
+      setLoading(false);
+    }
   };
 
   const socialLinks = [
@@ -57,7 +83,7 @@ export default function Newsletter({ darkMode }: NewsletterProps) {
         </div>
 
         {/* Live Subscribe Form */}
-        <div className="max-w-md mx-auto mb-10">
+        <div className="max-w-md mx-auto mb-10 space-y-4">
           {subscribed ? (
             <motion.div
               initial={{ opacity: 0, scale: 0.95 }}
@@ -72,25 +98,46 @@ export default function Newsletter({ darkMode }: NewsletterProps) {
               </span>
             </motion.div>
           ) : (
-            <form onSubmit={handleSubmit} className="flex gap-2">
-              <input
-                type="email"
-                required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="Enter your email address..."
-                className={`flex-1 text-xs px-4 py-3 rounded-xl border focus:outline-none focus:ring-1 focus:ring-tableau-blue ${
-                  darkMode ? 'bg-[#0f2035] border-white/10 text-white' : 'bg-white border-gray-250 text-tableau-navy'
-                }`}
-              />
-              <button
-                type="submit"
-                className="px-5 py-3 rounded-xl bg-tableau-blue hover:bg-tableau-blue/80 text-white font-display font-bold text-xs tracking-wide flex items-center gap-1.5 transition-all cursor-pointer shadow shadow-tableau-blue/20"
-              >
-                <span>Subscribe</span>
-                <Send className="w-3.5 h-3.5" />
-              </button>
-            </form>
+            <div className="space-y-3">
+              <form onSubmit={handleSubmit} className="flex gap-2">
+                <input
+                  type="email"
+                  required
+                  disabled={loading}
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="Enter your email address..."
+                  className={`flex-1 text-xs px-4 py-3 rounded-xl border focus:outline-none focus:ring-1 focus:ring-tableau-blue ${
+                    darkMode ? 'bg-[#0f2035] border-white/10 text-white' : 'bg-white border-gray-250 text-tableau-navy'
+                  } ${loading ? 'opacity-50 cursor-not-allowed' : ''}`}
+                />
+                <button
+                  type="submit"
+                  disabled={loading}
+                  className={`px-5 py-3 rounded-xl bg-tableau-blue hover:bg-tableau-blue/80 text-white font-display font-bold text-xs tracking-wide flex items-center gap-1.5 transition-all cursor-pointer shadow shadow-tableau-blue/20 ${
+                    loading ? 'opacity-70 cursor-not-allowed' : ''
+                  }`}
+                >
+                  {loading ? (
+                    <>
+                      <span>Subscribing...</span>
+                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                    </>
+                  ) : (
+                    <>
+                      <span>Subscribe</span>
+                      <Send className="w-3.5 h-3.5" />
+                    </>
+                  )}
+                </button>
+              </form>
+              {error && (
+                <div className="text-[10px] text-rose-500 font-mono font-bold bg-rose-500/10 p-2.5 rounded-lg border border-rose-500/20 flex items-center gap-1.5 justify-center">
+                  <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
+                  <span>{error}</span>
+                </div>
+              )}
+            </div>
           )}
         </div>
 

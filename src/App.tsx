@@ -8,7 +8,7 @@ import { AnimatePresence, motion } from 'motion/react';
 import { Search, X, Calendar, User, ArrowRight, Award } from 'lucide-react';
 
 // Import Types
-import { Speaker, Session, Sponsor, Volunteer, VolunteerApplication, SpeakerCFP, Registration, BlogPost } from './types';
+import { Speaker, Session, Sponsor, Volunteer, VolunteerApplication, SpeakerCFP, Registration, BlogPost, CommunityMedia } from './types';
 
 // Import Seed Data
 import { 
@@ -18,7 +18,8 @@ import {
   VOLUNTEERS_DATA, 
   RESOURCES_DATA, 
   BLOG_DATA, 
-  FAQS_DATA 
+  FAQS_DATA,
+  COMMUNITY_MEDIA_DATA
 } from './data';
 
 // Import Firebase
@@ -33,7 +34,9 @@ import {
   addSession, deleteSession, 
   addSponsor, deleteSponsor, 
   addVolunteer, deleteVolunteer, 
-  addBlog, deleteBlog 
+  addBlog, deleteBlog,
+  addCommunityMedia, deleteCommunityMedia, updateCommunityMedia,
+  addNewsletterSubscription
 } from './lib/firebaseSync';
 
 // Import Components
@@ -57,6 +60,7 @@ import Newsletter from './components/Newsletter';
 import Footer from './components/Footer';
 import AdminPortal from './components/AdminPortal';
 import BlogSection from './components/BlogSection';
+import SitemapModal from './components/SitemapModal';
 
 export default function App() {
   // Theme State
@@ -72,6 +76,9 @@ export default function App() {
   // Search Modal overlay state
   const [isSearchOpen, setIsSearchOpen] = useState<boolean>(false);
   const [searchQuery, setSearchQuery] = useState<string>('');
+
+  // Sitemap Modal overlay state
+  const [isSitemapOpen, setIsSitemapOpen] = useState<boolean>(false);
 
   // ----------------------------------------------------
   // Core Persistent State Lists (Synced with Firebase)
@@ -95,6 +102,9 @@ export default function App() {
 
   // Registered Delegates
   const [registrations, setRegistrations] = useState<Registration[]>([]);
+
+  // Community Uploaded Media (Images and Videos)
+  const [communityMedia, setCommunityMedia] = useState<CommunityMedia[]>(COMMUNITY_MEDIA_DATA);
 
   // CFP abstracts submissions
   const [cfpSubmissions, setCfpSubmissions] = useState<SpeakerCFP[]>([]);
@@ -126,6 +136,7 @@ export default function App() {
     const unsubRegistrations = syncCollection<Registration>('registrations', setRegistrations, []);
     const unsubCFP = syncCollection<SpeakerCFP>('cfpSubmissions', setCfpSubmissions, []);
     const unsubVolunteerApps = syncCollection<VolunteerApplication>('volunteerApplications', setVolunteerApplications, []);
+    const unsubCommunityMedia = syncCollection<CommunityMedia>('communityMedia', setCommunityMedia, COMMUNITY_MEDIA_DATA);
 
     return () => {
       unsubSpeakers();
@@ -136,6 +147,7 @@ export default function App() {
       unsubRegistrations();
       unsubCFP();
       unsubVolunteerApps();
+      unsubCommunityMedia();
     };
   }, []);
 
@@ -153,6 +165,22 @@ export default function App() {
   useEffect(() => {
     localStorage.setItem('btug-bookmarks', JSON.stringify(bookmarkedSessionIds));
   }, [bookmarkedSessionIds]);
+
+  // Handle initial page load route path or hash scrolling for SEO URLs (e.g. /about, /agenda)
+  useEffect(() => {
+    const rawPath = window.location.pathname.replace(/^\//, '').trim();
+    const rawHash = window.location.hash.replace(/^#/, '').trim();
+    const targetSection = rawHash || rawPath;
+
+    if (targetSection) {
+      setTimeout(() => {
+        const el = document.getElementById(targetSection);
+        if (el) {
+          el.scrollIntoView({ behavior: 'smooth' });
+        }
+      }, 300);
+    }
+  }, []);
 
   // Generic diff sync function to Firestore
   const syncToFirestore = async <T extends { id: string }>(
@@ -232,6 +260,36 @@ export default function App() {
   // Add new CFP submission abstract
   const handleAddCFP = async (cfp: SpeakerCFP) => {
     await addCFPSubmission(cfp);
+    
+    // Auto-promote to live Speakers list so users see real-time registrants
+    const speakerId = `spk-${Date.now()}`;
+    const newSpeaker: Speaker = {
+      id: speakerId,
+      name: cfp.name,
+      company: cfp.company || 'Independent Expert',
+      designation: cfp.jobTitle || 'Speaker',
+      sessionTitle: cfp.sessionTitle,
+      bio: cfp.bio || 'No biography details provided.',
+      photoUrl: cfp.photoUrl || 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&q=80&w=400',
+      linkedin: cfp.linkedin || 'https://linkedin.com',
+      twitter: cfp.twitter || '',
+      featured: false
+    };
+    await addSpeaker(newSpeaker);
+
+    // Auto-schedule session block for the new speaker
+    const newSession: Session = {
+      id: `sess-${Date.now()}`,
+      title: cfp.sessionTitle,
+      description: cfp.sessionDescription || 'No description provided.',
+      startTime: '03:15 PM',
+      endTime: '04:00 PM',
+      track: cfp.track || 'Tableau Desktop',
+      room: 'Hall C (Next-Gen BI)',
+      speakerId: speakerId,
+      level: (cfp.level || 'Intermediate') as any
+    };
+    await addSession(newSession);
   };
 
   // Add new Volunteer Application
@@ -360,13 +418,19 @@ export default function App() {
               />
               
               {/* Keynotes speakers list */}
-              <Speakers darkMode={darkMode} speakers={speakers} />
+              <Speakers 
+                darkMode={darkMode} 
+                speakers={speakers} 
+                sessions={sessions} 
+                cfpSubmissions={cfpSubmissions}
+              />
               
               {/* Volunteer squad vertical timeline & apply form */}
               <Volunteers
                 darkMode={darkMode}
                 volunteers={volunteers}
                 onAddApplication={handleAddVolunteerApplication}
+                volunteerApplications={volunteerApplications}
               />
 
               {/* Call for Speakers CFP milestones & abstract submit form */}
@@ -380,6 +444,8 @@ export default function App() {
               <Attend
                 darkMode={darkMode}
                 onAddRegistration={handleAddRegistration}
+                onAddCFP={handleAddCFP}
+                onAddVolunteerApplication={handleAddVolunteerApplication}
               />
 
               {/* Real Google Map coordinator & floor specs layout */}
@@ -389,19 +455,34 @@ export default function App() {
               <CommunitySection darkMode={darkMode} />
 
               {/* Technical Workbooks & Datasets Downloads Hub */}
-              <ResourcesSection darkMode={darkMode} resourcesList={RESOURCES_DATA} />
+              <ResourcesSection 
+                darkMode={darkMode} 
+                resourcesList={RESOURCES_DATA} 
+                communityMedia={communityMedia}
+                onAddMedia={addCommunityMedia}
+                onLikeMedia={async (id, likes) => {
+                  await updateCommunityMedia(id, { likes });
+                }}
+              />
 
               {/* Speakers and volunteers publications articles */}
               <BlogSection darkMode={darkMode} blogs={blogs} />
 
               {/* Responsive Masonry Photo moments */}
-              <Gallery darkMode={darkMode} />
+              <Gallery 
+                darkMode={darkMode} 
+                communityMedia={communityMedia}
+                onAddMedia={addCommunityMedia}
+                onLikeMedia={async (id, likes) => {
+                  await updateCommunityMedia(id, { likes });
+                }}
+              />
 
               {/* Star reviews Carousel and feedback compiler */}
               <Testimonials darkMode={darkMode} />
 
               {/* Email capture subscribe form */}
-              <Newsletter darkMode={darkMode} />
+              <Newsletter darkMode={darkMode} onSubscribe={addNewsletterSubscription} />
             </motion.div>
           )}
         </AnimatePresence>
@@ -409,7 +490,15 @@ export default function App() {
       </div>
 
       {/* Elegant Footer directory */}
-      <Footer darkMode={darkMode} onNavigate={handleNavigate} />
+      <Footer darkMode={darkMode} onNavigate={handleNavigate} onOpenSitemap={() => setIsSitemapOpen(true)} />
+
+      {/* Interactive Sitemap Modal */}
+      <SitemapModal
+        isOpen={isSitemapOpen}
+        onClose={() => setIsSitemapOpen(false)}
+        darkMode={darkMode}
+        onNavigate={handleNavigate}
+      />
 
       {/* 2. Full-Screen Search Modal Overlay */}
       <AnimatePresence>

@@ -3,7 +3,7 @@ import {
   updateDoc, onSnapshot, query, writeBatch 
 } from 'firebase/firestore';
 import { db, auth, handleFirestoreError, OperationType } from './firebase';
-import { Speaker, Session, Sponsor, Volunteer, VolunteerApplication, SpeakerCFP, Registration, BlogPost } from '../types';
+import { Speaker, Session, Sponsor, Volunteer, VolunteerApplication, SpeakerCFP, Registration, BlogPost, CommunityMedia, NewsletterSubscription } from '../types';
 import { 
   SPEAKERS_DATA, SESSIONS_DATA, SPONSORS_DATA, 
   VOLUNTEERS_DATA, BLOG_DATA 
@@ -290,3 +290,46 @@ export async function updateBlog(id: string, updates: Partial<BlogPost>) {
     handleFirestoreError(error, OperationType.UPDATE, path);
   }
 }
+
+// 9. Community Media
+export async function addCommunityMedia(media: CommunityMedia) {
+  const path = `communityMedia/${media.id}`;
+  try {
+    const docRef = doc(db, 'communityMedia', media.id);
+    await setDoc(docRef, media);
+  } catch (error) {
+    handleFirestoreError(error, OperationType.CREATE, path);
+  }
+}
+
+export async function deleteCommunityMedia(id: string) {
+  const path = `communityMedia/${id}`;
+  try {
+    const docRef = doc(db, 'communityMedia', id);
+    await deleteDoc(docRef);
+  } catch (error) {
+    handleFirestoreError(error, OperationType.DELETE, path);
+  }
+}
+
+export async function updateCommunityMedia(id: string, updates: Partial<CommunityMedia>) {
+  const path = `communityMedia/${id}`;
+  try {
+    const docRef = doc(db, 'communityMedia', id);
+    await updateDoc(docRef, updates);
+  } catch (error) {
+    handleFirestoreError(error, OperationType.UPDATE, path);
+  }
+}
+
+// 10. Newsletter Subscriptions
+export async function addNewsletterSubscription(sub: NewsletterSubscription) {
+  const path = `newsletterSubscriptions/${sub.id}`;
+  try {
+    const docRef = doc(db, 'newsletterSubscriptions', sub.id);
+    await setDoc(docRef, sub);
+  } catch (error) {
+    handleFirestoreError(error, OperationType.CREATE, path);
+  }
+}
+

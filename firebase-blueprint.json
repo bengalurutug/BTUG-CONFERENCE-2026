@@ -110,7 +110,10 @@
         "track": { "type": "string" },
         "level": { "type": "string" },
         "status": { "type": "string" },
-        "dateSubmitted": { "type": "string" }
+        "dateSubmitted": { "type": "string" },
+        "photoUrl": { "type": "string" },
+        "linkedin": { "type": "string" },
+        "twitter": { "type": "string" }
       },
       "required": ["id", "name", "email", "sessionTitle", "status"]
     },
@@ -130,6 +133,33 @@
         "dateSubmitted": { "type": "string" }
       },
       "required": ["id", "name", "email", "status"]
+    },
+    "CommunityMedia": {
+      "title": "CommunityMedia",
+      "description": "An uploaded image or video resource shared by the community",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "type": { "type": "string" },
+        "url": { "type": "string" },
+        "uploadedBy": { "type": "string" },
+        "uploadedAt": { "type": "string" },
+        "likes": { "type": "number" }
+      },
+      "required": ["id", "title", "type", "url", "uploadedBy", "uploadedAt", "likes"]
+    },
+    "NewsletterSubscription": {
+      "title": "NewsletterSubscription",
+      "description": "A newsletter subscription containing user email and signup timestamp",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "email": { "type": "string" },
+        "subscribedAt": { "type": "string" }
+      },
+      "required": ["id", "email", "subscribedAt"]
     }
   },
   "firestore": {
@@ -164,6 +194,14 @@
     "/volunteerApplications/{applicationId}": {
       "schema": "VolunteerApplication",
       "description": "Collection of Volunteer Applications"
+    },
+    "/communityMedia/{mediaId}": {
+      "schema": "CommunityMedia",
+      "description": "Collection of community uploaded images and videos"
+    },
+    "/newsletterSubscriptions/{subscriptionId}": {
+      "schema": "NewsletterSubscription",
+      "description": "Collection of community newsletter subscriptions"
     }
   }
 }

@@ -212,7 +212,7 @@ export default function VenueSection({ darkMode }: VenueSectionProps) {
           <div className="rounded-3xl border overflow-hidden h-96 shadow-xl relative dark:border-white/10">
             <iframe
               title="BTUG Conference 2026 Venue - ITC Gardenia"
-              src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m12!1m3!1d3888.026419082729!2d77.5960012!3d12.9701196!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3bae167909ae336d%3A0xc0fb196e8dbcb2f3!2sITC%20Gardenia%2C%20a%20Luxury%20Collection%20Hotel%2C%20Bengaluru!5e0!3m2!1sen!2sin!4v1700000000000!5m2!1sen!2sin"
+              src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3888.024251952562!2d77.59344437589886!3d12.970258114828114!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3bae167909ae336d%3A0xc0fb196e8dbcb2f3!2sITC%20Gardenia%2C%20a%20Luxury%20Collection%20Hotel%2C%20Bengaluru!5e0!3m2!1sen!2sin!4v1711200000000!5m2!1sen!2sin"
               width="100%"
               height="100%"
               style={{ border: 0 }}

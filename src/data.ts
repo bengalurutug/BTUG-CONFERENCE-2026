@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { Speaker, Session, TrackInfo, Sponsor, Volunteer, BlogPost } from './types';
+import { Speaker, Session, TrackInfo, Sponsor, Volunteer, BlogPost, CommunityMedia } from './types';
 
 export const TRACKS_DATA: TrackInfo[] = [
   {
@@ -429,6 +429,38 @@ export const VOLUNTEERS_DATA: Volunteer[] = [
     photoUrl: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&q=80&w=400',
     quote: 'The leadership path in the BTUG community teaches real organizational and networking skills. I got to collaborate directly with Salesforce executives!',
     journeyStep: 'Leadership & Speaker Care'
+  },
+  {
+    id: 'vol-3',
+    name: 'Rohan Sen',
+    role: 'Technical Ops Lead',
+    photoUrl: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&q=80&w=400',
+    quote: 'Setting up the TabPy servers and managing the hands-on labs with over 100+ concurrent users was a massive but rewarding engineering milestone for me.',
+    journeyStep: 'Training & Setup'
+  },
+  {
+    id: 'vol-4',
+    name: 'Anjali Sharma',
+    role: 'Registration Coordinator',
+    photoUrl: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&q=80&w=400',
+    quote: 'Welcoming 500+ attendees with seamless ticket scanning and custom merchandise bags on conference morning was pure adrenaline!',
+    journeyStep: 'Event Day Coordination'
+  },
+  {
+    id: 'vol-5',
+    name: 'Vikram Malhotra',
+    role: 'Speaker Liaison',
+    photoUrl: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&q=80&w=400',
+    quote: 'Directly supporting global Tableau Zen Masters and ensuring their presentations run flawlessly on the main stage was an unforgettable experience.',
+    journeyStep: 'Leadership & Speaker Care'
+  },
+  {
+    id: 'vol-6',
+    name: 'Kavitha Rao',
+    role: 'Social Media Anchor',
+    photoUrl: 'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?auto=format&fit=crop&q=80&w=400',
+    quote: 'Broadcasting live keynotes and running the offline interactive community quiz was a fantastic way to connect with both local and global BTUG members.',
+    journeyStep: 'Event Day Coordination'
   }
 ];
 
@@ -530,3 +562,67 @@ export const BLOG_DATA: BlogPost[] = [
     imageUrl: 'https://images.unsplash.com/photo-1542744094-3a31f103e35f?auto=format&fit=crop&q=80&w=400'
   }
 ];
+
+export const COMMUNITY_MEDIA_DATA: CommunityMedia[] = [
+  {
+    id: 'media-1',
+    title: 'Opening Ceremony Crowd',
+    description: 'The energy in the main auditorium during the opening keynote address was absolutely electric! Over 500+ attendees joined.',
+    type: 'image',
+    url: 'https://images.unsplash.com/photo-1540575467063-178a50c2df87?auto=format&fit=crop&q=80&w=600',
+    uploadedBy: 'BTUG Admin',
+    uploadedAt: 'June 25, 2026',
+    likes: 24
+  },
+  {
+    id: 'media-2',
+    title: 'Tableau Pulse Keynote Overview',
+    description: 'Quick walkthrough of the new AI features and automated summaries showcased during our first keynote presentation.',
+    type: 'video',
+    url: 'https://www.youtube.com/embed/8G_Z9C9U42o',
+    uploadedBy: 'Kavitha Rao',
+    uploadedAt: 'June 26, 2026',
+    likes: 42
+  },
+  {
+    id: 'media-3',
+    title: 'Squad Morning Briefing',
+    description: 'Our enthusiastic volunteer squad getting briefed for a busy day of sessions, labs, and attendee support.',
+    type: 'image',
+    url: 'https://images.unsplash.com/photo-1515187029135-18ee286d815b?auto=format&fit=crop&q=80&w=600',
+    uploadedBy: 'Rohan Sen',
+    uploadedAt: 'June 26, 2026',
+    likes: 18
+  },
+  {
+    id: 'media-4',
+    title: 'Dashboard Design Workshop',
+    description: 'Highlights from the Figma dashboard mockup to nested containers translation session.',
+    type: 'video',
+    url: 'https://www.youtube.com/embed/fDofR_0XjSg',
+    uploadedBy: 'Meera Iyer',
+    uploadedAt: 'June 27, 2026',
+    likes: 31
+  },
+  {
+    id: 'media-5',
+    title: 'Attendee Exchange Huddle',
+    description: 'Attendees exchanging ideas, LinkedIn profiles, and dashboard hacks during the morning networking coffee break.',
+    type: 'image',
+    url: 'https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&q=80&w=600',
+    uploadedBy: 'Anjali Sharma',
+    uploadedAt: 'June 27, 2026',
+    likes: 15
+  },
+  {
+    id: 'media-6',
+    title: 'Iron Viz Grand Champion Announcement',
+    description: 'The high-stakes moment when the champion of the annual Bengaluru Iron Viz was crowned on stage.',
+    type: 'image',
+    url: 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&q=80&w=600',
+    uploadedBy: 'BTUG Admin',
+    uploadedAt: 'June 28, 2026',
+    likes: 56
+  }
+];
+

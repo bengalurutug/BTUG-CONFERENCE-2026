@@ -219,8 +219,9 @@ export default function AdminPortal({
       designation: cfp.jobTitle,
       bio: cfp.bio,
       sessionTitle: cfp.sessionTitle,
-      photoUrl: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&q=80&w=400',
-      linkedin: 'https://linkedin.com',
+      photoUrl: cfp.photoUrl || 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&q=80&w=400',
+      linkedin: cfp.linkedin || 'https://linkedin.com',
+      twitter: cfp.twitter || '',
       featured: false,
     };
 

@@ -71,7 +71,7 @@ export interface Registration {
   email: string;
   company: string;
   jobTitle: string;
-  ticketType: 'Standard Pass' | 'VIP Experience' | 'Student Pass';
+  ticketType: string;
   ticketCode: string;
   registrationDate: string;
 }
@@ -89,6 +89,9 @@ export interface SpeakerCFP {
   level: string;
   status: 'Pending' | 'Approved' | 'Declined';
   dateSubmitted: string;
+  photoUrl?: string;
+  linkedin?: string;
+  twitter?: string;
 }
 
 export interface VolunteerApplication {
@@ -102,3 +105,21 @@ export interface VolunteerApplication {
   status: 'Pending' | 'Approved' | 'Declined';
   dateSubmitted: string;
 }
+
+export interface CommunityMedia {
+  id: string;
+  title: string;
+  description?: string;
+  type: 'image' | 'video';
+  url: string;
+  uploadedBy: string;
+  uploadedAt: string;
+  likes: number;
+}
+
+export interface NewsletterSubscription {
+  id: string;
+  email: string;
+  subscribedAt: string;
+}
+

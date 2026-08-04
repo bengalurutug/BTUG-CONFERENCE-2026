@@ -29,6 +29,9 @@ export default function CFPSection({ darkMode, onAddCFP, faqs }: CFPSectionProps
   const [track, setTrack] = useState('Tableau Desktop');
   const [level, setLevel] = useState('Intermediate');
   const [submitted, setSubmitted] = useState(false);
+  const [linkedin, setLinkedin] = useState('');
+  const [twitter, setTwitter] = useState('');
+  const [photoUrl, setPhotoUrl] = useState('');
 
   // Accordion active FAQ index
   const [activeFaq, setActiveFaq] = useState<number | null>(null);
@@ -50,6 +53,9 @@ export default function CFPSection({ darkMode, onAddCFP, faqs }: CFPSectionProps
       level,
       status: 'Pending',
       dateSubmitted: new Date().toLocaleDateString(),
+      ...(photoUrl ? { photoUrl } : {}),
+      ...(linkedin ? { linkedin } : {}),
+      ...(twitter ? { twitter } : {}),
     };
 
     onAddCFP(newCFP);
@@ -63,6 +69,9 @@ export default function CFPSection({ darkMode, onAddCFP, faqs }: CFPSectionProps
     setBio('');
     setSessionTitle('');
     setSessionDescription('');
+    setLinkedin('');
+    setTwitter('');
+    setPhotoUrl('');
   };
 
   const timelineDates = [
@@ -358,6 +367,52 @@ export default function CFPSection({ darkMode, onAddCFP, faqs }: CFPSectionProps
                         darkMode ? 'bg-[#0f2035] border-white/10 text-white' : 'bg-gray-50 border-gray-250 text-tableau-navy'
                       }`}
                     />
+                  </div>
+
+                  {/* Social and Profile Photo (Optional) */}
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div>
+                      <label className={`block text-[10px] font-mono tracking-wider mb-1.5 ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>
+                        LINKEDIN URL (OPTIONAL)
+                      </label>
+                      <input
+                        type="url"
+                        value={linkedin}
+                        onChange={(e) => setLinkedin(e.target.value)}
+                        placeholder="https://linkedin.com/in/username"
+                        className={`w-full text-xs p-3 rounded-xl border focus:outline-none focus:ring-1 focus:ring-tableau-blue ${
+                          darkMode ? 'bg-[#0f2035] border-white/10 text-white' : 'bg-gray-50 border-gray-250 text-tableau-navy'
+                        }`}
+                      />
+                    </div>
+                    <div>
+                      <label className={`block text-[10px] font-mono tracking-wider mb-1.5 ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>
+                        TWITTER URL (OPTIONAL)
+                      </label>
+                      <input
+                        type="url"
+                        value={twitter}
+                        onChange={(e) => setTwitter(e.target.value)}
+                        placeholder="https://x.com/username"
+                        className={`w-full text-xs p-3 rounded-xl border focus:outline-none focus:ring-1 focus:ring-tableau-blue ${
+                          darkMode ? 'bg-[#0f2035] border-white/10 text-white' : 'bg-gray-50 border-gray-250 text-tableau-navy'
+                        }`}
+                      />
+                    </div>
+                    <div>
+                      <label className={`block text-[10px] font-mono tracking-wider mb-1.5 ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>
+                        PROFILE PHOTO URL (OPTIONAL)
+                      </label>
+                      <input
+                        type="url"
+                        value={photoUrl}
+                        onChange={(e) => setPhotoUrl(e.target.value)}
+                        placeholder="https://images.unsplash.com/photo-..."
+                        className={`w-full text-xs p-3 rounded-xl border focus:outline-none focus:ring-1 focus:ring-tableau-blue ${
+                          darkMode ? 'bg-[#0f2035] border-white/10 text-white' : 'bg-gray-50 border-gray-250 text-tableau-navy'
+                        }`}
+                      />
+                    </div>
                   </div>
 
                   {/* Presentation Details */}
